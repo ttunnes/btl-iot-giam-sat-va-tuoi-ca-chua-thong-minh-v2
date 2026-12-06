@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Tưới Điều Tiết 2 Khu Vực IoT</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --blue: #2563eb;
+      --blue-hover: #1d4ed8;
+      --green: #16a34a;
+      --green-hover: #15803d;
+      --green-bg: #dcfce7;
+      --green-text: #166534;
+      --red: #dc2626;
+      --red-hover: #b91c1c;
+      --red-bg: #fee2e2;
+      --red-text: #991b1b;
+      --blue-bg: #dbeafe;
+      --blue-text: #1e40af;
+      --amber-bg: #fef3c7;
+      --amber-text: #92400e;
+      --purple-bg: #f3e8ff;
+      --purple-text: #6b21a8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 24px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-blue {
+      background: var(--blue);
+      color: #fff;
+    }
+    .btn-blue:hover:not(:disabled) {
+      background: var(--blue-hover);
+    }
+
+    .btn-green {
+      background: var(--green);
+      color: #fff;
+    }
+    .btn-green:hover:not(:disabled) {
+      background: var(--green-hover);
+    }
+
+    .btn-red {
+      background: var(--red);
+      color: #fff;
+    }
+    .btn-red:hover:not(:disabled) {
+      background: var(--red-hover);
+    }
+
+    .btn-outline {
+      background: #f8fafc;
+      color: #334155;
+      border-color: #cbd5e1;
+      padding: 6px 13px;
+      font-size: 13px;
+    }
+    .btn-outline:hover:not(:disabled) {
+      background: #f1f5f9;
+    }
+
+    .btn-zone {
+      margin-top: 12px;
+      width: 100%;
+      padding: 8px 12px;
+      font-size: 13px;
+    }
+
+    .alert-banner {
+      margin-top: 14px;
+      padding: 11px 16px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 500;
+      display: none;
+    }
+    .alert-banner.show {
+      display: block;
+    }
+    .alert-banner.success {
+      background: var(--green-bg);
+      color: var(--green-text);
+      border: 1px solid #86efac;
+    }
+    .alert-banner.warning {
+      background: var(--amber-bg);
+      color: var(--amber-text);
+      border: 1px solid #fcd34d;
+    }
+    .alert-banner.error {
+      background: var(--red-bg);
+      color: var(--red-text);
+      border: 1px solid #fca5a5;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 860px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .image-wrapper {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .image-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .image-placeholder {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 520px) {
+      .metrics-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .metric-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 132px;
+    }
+
+    .metric-label {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 10px;
+      font-weight: 500;
+    }
+
+    .metric-value {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .metric-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      width: fit-content;
+    }
+
+    .badge-green {
+      background: var(--green-bg);
+      color: var(--green-text);
+    }
+    .badge-red {
+      background: var(--red-bg);
+      color: var(--red-text);
+    }
+    .badge-blue {
+      background: var(--blue-bg);
+      color: var(--blue-text);
+    }
+    .badge-amber {
+      background: var(--amber-bg);
+      color: var(--amber-text);
+    }
+    .badge-purple {
+      background: var(--purple-bg);
+      color: var(--purple-text);
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    thead th {
+      text-align: left;
+      padding: 11px 12px;
+      background: #f8fafc;
+      color: #475569;
+      font-weight: 600;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 11px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+      color: #1e293b;
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    .thumb-img {
+      width: 48px;
+      height: 36px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      display: block;
+    }
+
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 14px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.7);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal.open {
+      display: flex;
+    }
+    .modal img {
+      max-width: 90vw;
+      max-height: 85vh;
+      border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- KHU VỰC 1: ĐIỀU KHIỂN THIẾT BỊ TỨC THỜI -->
+    <div class="card">
+      <div class="card-header" style="margin-bottom: 14px;">
+        <h2 class="card-title">Điều khiển thiết bị tức thời</h2>
+      </div>
+      <div class="controls-row">
+        <button id="btnCheckNow" class="btn btn-blue" onclick="checkSensorsNow()">
+          Kiểm tra ảnh &amp; cảm biến ngay
+        </button>
+      </div>
+      <div id="alertBanner" class="alert-banner"></div>
+    </div>
+
+    <!-- KHU VỰC 2: ẢNH CAMERA & THÔNG SỐ HIỆN TẠI -->
+    <div class="grid-2">
+      <!-- Cột trái: Ảnh mới nhất từ OV3660 -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Ảnh mới nhất từ OV3660</h2>
+          <div class="controls-row" style="gap: 8px;">
+            <span id="topActionBadge" class="badge badge-green">Không cần tưới</span>
+            <button id="btnReplaceImg" class="btn btn-outline" onclick="document.getElementById('fileInput').click()">
+              Chọn ảnh thay thế
+            </button>
+            <input type="file" id="fileInput" accept="image/*" style="display: none;" onchange="uploadReplaceImage(event)" />
+          </div>
+        </div>
+        <div class="image-wrapper">
+          <img id="latestImg" src="" alt="Ảnh cây cà chua" style="display: none;" />
+          <div id="imgPlaceholder" class="image-placeholder">Chưa có ảnh từ camera</div>
+        </div>
+      </div>
+
+      <!-- Cột phải: 4 thẻ thông số hiện tại -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Thông số hiện tại</h2>
+        </div>
+        <div class="metrics-grid">
+          <!-- Thẻ 1: Giai đoạn sinh trưởng (AI) -->
+          <div class="metric-box">
+            <div>
+              <div class="metric-label">Giai đoạn sinh trưởng (AI)</div>
+              <div id="stageValue" class="metric-value">Cây con (Seedling)</div>
+            </div>
+          </div>
+
+          <!-- Thẻ 2: Độ ẩm đất Khu 1 (Cổng NO) + Nút tưới riêng -->
+          <div class="metric-box">
+            <div>
+              <div class="metric-label">Độ ẩm đất Khu 1 (Cổng NO)</div>
+              <div>
+                <span id="soil1Badge" class="badge badge-green">ĐẤT ẨM</span>
+              </div>
+              <div id="soil1Sub" class="metric-sub">Độ ẩm hiện tại: 80%</div>
+            </div>
+            <button id="btnZone1" class="btn btn-green btn-zone" onclick="toggleZonePump(1)">
+              Tưới Khu 1 (10s)
+            </button>
+          </div>
+
+          <!-- Thẻ 3: Độ ẩm đất Khu 2 (Cổng NC) + Nút tưới riêng -->
+          <div class="metric-box">
+            <div>
+              <div class="metric-label">Độ ẩm đất Khu 2 (Cổng NC)</div>
+              <div>
+                <span id="soil2Badge" class="badge badge-green">ĐẤT ẨM</span>
+              </div>
+              <div id="soil2Sub" class="metric-sub">Độ ẩm hiện tại: 80%</div>
+            </div>
+            <button id="btnZone2" class="btn btn-green btn-zone" onclick="toggleZonePump(2)">
+              Tưới Khu 2 (10s)
+            </button>
+          </div>
+
+          <!-- Thẻ 4: Trạng thái máy bơm & Van điều tiết -->
+          <div class="metric-box">
+            <div>
+              <div class="metric-label">Trạng thái máy bơm &amp; Van</div>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <span id="pumpBadge" class="badge badge-red">ĐANG TẮT</span>
+                <span id="valveBadge" class="badge badge-blue">VAN: CỔNG NO</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KHU VỰC 3: LỊCH SỬ HOẠT ĐỘNG & TƯỚI TIÊU -->
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Lịch sử hoạt động &amp; tưới tiêu</h2>
+        <button class="btn btn-outline" onclick="loadHistory(currentPage)">Làm mới</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Thời gian</th>
+              <th>Ảnh</th>
+              <th>Giai đoạn AI</th>
+              <th>Độ ẩm Khu 1 (NO)</th>
+              <th>Độ ẩm Khu 2 (NC)</th>
+              <th>Hành động / Trạng thái</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody">
+            <tr>
+              <td colspan="6" style="text-align: center; color: #64748b; padding: 20px;">Đang tải dữ liệu...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pagination">
+        <span id="pageInfo">Trang 1 / 1</span>
+        <button id="btnPrev" class="btn btn-outline" onclick="changePage(-1)">Trang trước</button>
+        <button id="btnNext" class="btn btn-outline" onclick="changePage(1)">Trang sau</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal phóng to ảnh lịch sử -->
+  <div id="imgModal" class="modal" onclick="this.classList.remove('open')">
+    <img id="modalImg" src="" alt="Xem ảnh chi tiết" />
+  </div>
+
+  <script>
+    const API_BASE = (window.location.port === "3000") ? "" : "http://127.0.0.1:3000";
+
+    let currentPage = 1;
+    let totalPages = 1;
+    let isPumpActive = false;
+    let currentValveOn = false;
+    let currentActiveZone = 0;
+    let prevPumpActive = false;
+    let isTogglingPump = false;
+
+    const STAGE_LABELS = {
+      seedling: "Cây con (Seedling)",
+      flowering: "Ra hoa (Flowering)",
+      fruiting: "Ra quả (Fruiting)",
+      unknown: "Chưa xác định (Unknown)"
+    };
+
+    const ACTION_META = {
+      NO_WATER: { text: "Không cần tưới", cls: "badge-green" },
+      WATER_NOW: { text: "Tưới tự động", cls: "badge-blue" },
+      AUTO_TARGET_REACHED: { text: "Tưới tự động đã đủ độ ẩm", cls: "badge-green" },
+      AUTO_MAX_CYCLES_STILL_DRY: { text: "Tưới tự động (Đủ 3 nhịp)", cls: "badge-amber" },
+      MANUAL_ON_Z1: { text: "Bật bơm thủ công (Khu 1 - NO)", cls: "badge-blue" },
+      MANUAL_ON_Z2: { text: "Bật bơm thủ công (Khu 2 - NC)", cls: "badge-purple" },
+      MANUAL_TARGET_REACHED: { text: "Tưới thủ công xong", cls: "badge-green" },
+      MANUAL_MAX_CYCLES_STILL_DRY: { text: "Tưới thủ công (Đủ 3 nhịp)", cls: "badge-amber" },
+      MANUAL_USER_STOP: { text: "Tắt bơm thủ công", cls: "badge-amber" }
+    };
+
+    function getStageLabel(stage) {
+      return STAGE_LABELS[(stage || "seedling").toLowerCase()] || STAGE_LABELS.seedling;
+    }
+
+    function getActionMeta(action) {
+      return ACTION_META[action] || { text: action || "Không cần tưới", cls: "badge-green" };
+    }
+
+    function resolveImgUrl(url) {
+      if (!url) return "";
+      if (url.startsWith("http://") || url.startsWith("https://")) return url;
+      return API_BASE + url;
+    }
+
+    function showBanner(msg, type = "success") {
+      const el = document.getElementById("alertBanner");
+      el.textContent = msg;
+      el.className = `alert-banner show ${type}`;
+    }
+
+    function updatePumpAndValveUI(pumpOn, valveOn, activeZone) {
+      isPumpActive = Boolean(pumpOn);
+      currentValveOn = Boolean(valveOn);
+      currentActiveZone = Number(activeZone || 0);
+
+      const pumpBadge = document.getElementById("pumpBadge");
+      const valveBadge = document.getElementById("valveBadge");
+      const btn1 = document.getElementById("btnZone1");
+      const btn2 = document.getElementById("btnZone2");
+
+      if (isPumpActive) {
+        const runningZone = currentActiveZone || (currentValveOn ? 2 : 1);
+        pumpBadge.textContent = `ĐANG BẬT (KHU ${runningZone})`;
+        pumpBadge.className = "badge badge-green";
+
+        if (runningZone === 1) {
+          btn1.textContent = "Dừng tưới Khu 1";
+          btn1.className = "btn btn-red btn-zone";
+          btn1.disabled = false;
+
+          btn2.textContent = "Tưới Khu 2 (10s)";
+          btn2.className = "btn btn-green btn-zone";
+          btn2.disabled = true;
+        } else {
+          btn2.textContent = "Dừng tưới Khu 2";
+          btn2.className = "btn btn-red btn-zone";
+          btn2.disabled = false;
+
+          btn1.textContent = "Tưới Khu 1 (10s)";
+          btn1.className = "btn btn-green btn-zone";
+          btn1.disabled = true;
+        }
+      } else {
+        pumpBadge.textContent = "ĐANG TẮT";
+        pumpBadge.className = "badge badge-red";
+
+        btn1.textContent = "Tưới Khu 1 (10s)";
+        btn1.className = "btn btn-green btn-zone";
+        btn1.disabled = false;
+
+        btn2.textContent = "Tưới Khu 2 (10s)";
+        btn2.className = "btn btn-green btn-zone";
+        btn2.disabled = false;
+      }
+
+      if (currentValveOn || currentActiveZone === 2) {
+        valveBadge.textContent = "VAN: CỔNG NC (KHU 2)";
+        valveBadge.className = "badge badge-purple";
+      } else {
+        valveBadge.textContent = "VAN: CỔNG NO (KHU 1)";
+        valveBadge.className = "badge badge-blue";
+      }
+    }
+
+    function renderStatus(data) {
+      // Ảnh mới nhất
+      const imgEl = document.getElementById("latestImg");
+      const placeholder = document.getElementById("imgPlaceholder");
+      if (data.image_url) {
+        const fullUrl = resolveImgUrl(data.image_url) + "?t=" + encodeURIComponent(data.timestamp || Date.now());
+        if (imgEl.dataset.rawUrl !== data.image_url) {
+          imgEl.src = fullUrl;
+          imgEl.dataset.rawUrl = data.image_url;
+        }
+        imgEl.style.display = "block";
+        placeholder.style.display = "none";
+      }
+
+      // Badge hành động đầu thẻ ảnh
+      const actMeta = getActionMeta(data.action);
+      const topBadge = document.getElementById("topActionBadge");
+      topBadge.textContent = actMeta.text;
+      topBadge.className = `badge ${actMeta.cls}`;
+
+      // Thẻ 1: Giai đoạn sinh trưởng
+      document.getElementById("stageValue").textContent = getStageLabel(data.stage);
+
+      // Thẻ 2: Độ ẩm đất Khu 1 (Cổng NO)
+      const s1Badge = document.getElementById("soil1Badge");
+      const s1Pct = data.soil1_percent ?? (data.soil1_dry ? 35 : 80);
+      if (data.soil1_dry) {
+        s1Badge.textContent = "ĐẤT KHÔ";
+        s1Badge.className = "badge badge-red";
+      } else {
+        s1Badge.textContent = "ĐẤT ẨM";
+        s1Badge.className = "badge badge-green";
+      }
+      document.getElementById("soil1Sub").textContent = `Độ ẩm hiện tại: ${s1Pct}%`;
+
+      // Thẻ 3: Độ ẩm đất Khu 2 (Cổng NC)
+      const s2Badge = document.getElementById("soil2Badge");
+      const s2Pct = data.soil2_percent ?? (data.soil2_dry ? 35 : 80);
+      if (data.soil2_dry) {
+        s2Badge.textContent = "ĐẤT KHÔ";
+        s2Badge.className = "badge badge-red";
+      } else {
+        s2Badge.textContent = "ĐẤT ẨM";
+        s2Badge.className = "badge badge-green";
+      }
+      document.getElementById("soil2Sub").textContent = `Độ ẩm hiện tại: ${s2Pct}%`;
+
+      // Thẻ 4 & 2 nút tưới theo luống
+      const nextPump = Boolean(data.pump_on);
+      if (!isTogglingPump) {
+        if (prevPumpActive && !nextPump) {
+          if (data.action === "AUTO_MAX_CYCLES_STILL_DRY" || data.action === "MANUAL_MAX_CYCLES_STILL_DRY") {
+            showBanner("Cơ chế tưới đã xong: Đã tưới đủ 3 nhịp, máy bơm đã tự tắt!", "warning");
+          } else if (data.action === "AUTO_TARGET_REACHED" || data.action === "MANUAL_TARGET_REACHED") {
+            showBanner("Cơ chế tưới đã xong: Độ ẩm đất đạt yêu cầu, máy bơm đã tự tắt!", "success");
+          }
+          loadHistory(1);
+        }
+        updatePumpAndValveUI(nextPump, Boolean(data.valve_on), Number(data.active_zone || 0));
+        prevPumpActive = nextPump;
+      }
+    }
+
+    async function loadStatus() {
+      try {
+        const res = await fetch(`${API_BASE}/api/status`);
+        if (!res.ok) return;
+        const data = await res.json();
+        renderStatus(data);
+      } catch (err) {
+        console.error("Lỗi tải trạng thái:", err);
+      }
+    }
+
+    async function loadHistory(page = 1) {
+      currentPage = page;
+      try {
+        const res = await fetch(`${API_BASE}/api/history?page=${page}&limit=10`);
+        if (!res.ok) return;
+        const data = await res.json();
+        totalPages = data.total_pages || 1;
+
+        document.getElementById("pageInfo").textContent = `Trang ${data.page} / ${totalPages}`;
+        document.getElementById("btnPrev").disabled = data.page <= 1;
+        document.getElementById("btnNext").disabled = data.page >= totalPages;
+
+        const tbody = document.getElementById("historyBody");
+        if (!data.items || data.items.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#64748b;padding:20px;">Chưa có dữ liệu lịch sử</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = data.items.map(item => {
+          const imgUrl = resolveImgUrl(item.image_url);
+          const imgHtml = imgUrl
+            ? `<img class="thumb-img" src="${imgUrl}" alt="Ảnh" onclick="openImageModal('${imgUrl}')" />`
+            : `<span style="color:#94a3b8;">--</span>`;
+
+          const s1Badge = item.soil1_dry
+            ? `<span class="badge badge-red">Khô (${item.soil1_percent ?? 35}%)</span>`
+            : `<span class="badge badge-green">Ẩm (${item.soil1_percent ?? 80}%)</span>`;
+
+          const s2Badge = item.soil2_dry
+            ? `<span class="badge badge-red">Khô (${item.soil2_percent ?? 35}%)</span>`
+            : `<span class="badge badge-green">Ẩm (${item.soil2_percent ?? 80}%)</span>`;
+
+          const act = getActionMeta(item.action);
+          return `
+            <tr>
+              <td>${item.timestamp}</td>
+              <td>${imgHtml}</td>
+              <td>${getStageLabel(item.stage)}</td>
+              <td>${s1Badge}</td>
+              <td>${s2Badge}</td>
+              <td><span class="badge ${act.cls}">${act.text}</span></td>
+            </tr>
+          `;
+        }).join("");
+      } catch (err) {
+        console.error("Lỗi tải lịch sử:", err);
+      }
+    }
+
+    function changePage(delta) {
+      const target = currentPage + delta;
+      if (target >= 1 && target <= totalPages) {
+        loadHistory(target);
+      }
+    }
+
+    function openImageModal(src) {
+      document.getElementById("modalImg").src = src;
+      document.getElementById("imgModal").classList.add("open");
+    }
+
+    async function checkSensorsNow() {
+      const btn = document.getElementById("btnCheckNow");
+      btn.disabled = true;
+      btn.textContent = "Đang kiểm tra...";
+      try {
+        const res = await fetch(`${API_BASE}/api/control/check`, { method: "POST" });
+        const data = await res.json();
+        if (!res.ok) {
+          showBanner(data.detail || "Không thể kiểm tra cảm biến lúc này!", "error");
+          return;
+        }
+        renderStatus(data);
+        loadHistory(1);
+        if (data.pump_on) {
+          const z = data.active_zone || 1;
+          showBanner(`Đất đang khô, hệ thống đã mở cổng ${z === 2 ? "NC (Khu 2)" : "NO (Khu 1)"} và bật bơm tự động!`, "success");
+        } else {
+          showBanner("Đã cập nhật ảnh mới nhất và độ ẩm 2 khu vực!", "success");
+        }
+      } catch (err) {
+        showBanner("Lỗi kết nối tới máy chủ!", "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Kiểm tra ảnh & cảm biến ngay";
+      }
+    }
+
+    async function toggleZonePump(zone) {
+      if (isTogglingPump) return;
+      isTogglingPump = true;
+
+      const btn1 = document.getElementById("btnZone1");
+      const btn2 = document.getElementById("btnZone2");
+      btn1.disabled = true;
+      btn2.disabled = true;
+
+      const runningZone = currentActiveZone || (currentValveOn ? 2 : 1);
+      const isStopping = isPumpActive && (runningZone === zone);
+      const endpoint = isStopping
+        ? "/api/control/pump/off"
+        : `/api/control/pump/on?zone=${zone}`;
+
+      try {
+        const res = await fetch(`${API_BASE}${endpoint}`, { method: "POST" });
+        const data = await res.json();
+        if (!res.ok) {
+          showBanner(data.detail || "Không thể điều khiển máy bơm!", "error");
+          return;
+        }
+        const newState = Boolean(data.pump_on);
+        const z = Number(data.active_zone || 0);
+        updatePumpAndValveUI(newState, Boolean(data.valve_on), z);
+        prevPumpActive = newState;
+
+        if (newState) {
+          showBanner(`Đã bật tưới thủ công 10s cho Khu vực ${z} (${z === 2 ? "Cổng NC" : "Cổng NO"})!`, "success");
+        } else {
+          showBanner("Đã tắt máy bơm và đưa van về vị trí nghỉ.", "warning");
+          loadHistory(1);
+        }
+      } catch (err) {
+        showBanner("Lỗi kết nối khi điều khiển máy bơm!", "error");
+      } finally {
+        isTogglingPump = false;
+        updatePumpAndValveUI(isPumpActive, currentValveOn, currentActiveZone);
+      }
+    }
+
+    async function uploadReplaceImage(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const btn = document.getElementById("btnReplaceImg");
+      btn.disabled = true;
+      btn.textContent = "Đang nhận diện...";
+
+      const formData = new FormData();
+      formData.append("image", file);
+
+      try {
+        const res = await fetch(`${API_BASE}/api/control/replace-image`, {
+          method: "POST",
+          body: formData
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showBanner(data.detail || "Không thể thay thế ảnh!", "error");
+          return;
+        }
+        showBanner(`Đã thay ảnh demo và nhận diện giai đoạn: ${getStageLabel(data.stage)}`, "success");
+        await loadStatus();
+        await loadHistory(1);
+      } catch (err) {
+        showBanner("Lỗi tải ảnh lên máy chủ!", "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Chọn ảnh thay thế";
+        event.target.value = "";
+      }
+    }
+
+    loadStatus();
+    loadHistory(1);
+    setInterval(loadStatus, 3000);
+    setInterval(() => loadHistory(currentPage), 10000);
+  </script>
+</body>
+</html>
