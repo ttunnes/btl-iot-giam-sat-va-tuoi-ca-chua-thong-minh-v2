@@ -5,8 +5,8 @@
 #include "esp_camera.h"
 
 // ================= 1. CẤU HÌNH HOTSPOT LAPTOP & SERVER =================
-const char* ssid       = "tunne1";
-const char* password   = "Thnhtung1!@";
+const char* ssid       = "TEN_HOSTPOT_CUA_BAN";
+const char* password   = "MAT_KHAU_CUA_BAN";
 const char* serverHost = "192.168.137.1";
 const int   serverPort = 3000;
 
